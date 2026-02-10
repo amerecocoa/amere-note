@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>AMÈRE Note</title>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  background:#0b0b0b;
+  font-family:Georgia,serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center
+}
+.controls{margin:16px 0}
+button{
+  background:linear-gradient(135deg,#5a3a26,#2a1a10);
+  color:#f6efe7;
+  border:0;
+  padding:14px 40px;
+  font-size:18px;
+  letter-spacing:3px;
+  cursor:pointer
+}
+
+/* CANVAS */
+.note{
+  width:1920px;
+  height:1080px;
+  position:relative;
+  padding:120px;
+  box-sizing:border-box;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255,255,255,.25), transparent 35%),
+    radial-gradient(circle at 80% 70%, rgba(255,255,255,.18), transparent 40%),
+    linear-gradient(135deg,#f5eee6,#e7d8c7,#f1e6da);
+  overflow:hidden
+}
+
+/* GOLD PATTERN */
+.note::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(180,140,90,.08) 0,
+      rgba(180,140,90,.08) 2px,
+      transparent 2px,
+      transparent 14px
+    );
+  mix-blend-mode:overlay;
+  pointer-events:none
+}
+
+/* BRAND */
+.brand{
+  text-align:center;
+  font-size:40px;
+  letter-spacing:8px;
+  margin-bottom:40px;
+  color:#3a2a1a
+}
+
+/* DATE TIME */
+.datetime{
+  position:absolute;
+  top:120px;
+  right:140px;
+  font-size:20px;
+  letter-spacing:1px;
+  color:#3a2a1a;
+  opacity:.8
+}
+
+/* FRAME */
+.frame{
+  width:100%;
+  height:calc(100% - 120px);
+  position:relative;
+  padding:8px;
+  background:linear-gradient(135deg,#c9a36a,#f5e1b8,#c9a36a);
+  border-radius:22px;
+  box-sizing:border-box
+}
+.frame-inner{
+  width:100%;
+  height:100%;
+  border-radius:18px;
+  background:linear-gradient(180deg,#fff9f2,#efe2d4);
+  position:relative;
+  overflow:hidden
+}
+
+/* TEXT */
+.wrap{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:55%;
+  transform:translate(-50%,-50%);
+  text-align:center
+}
+.msg{
+  font-size:50px;
+  line-height:1.45;
+  color:#2a1a10;
+  outline:none;
+  word-break:break-word
+}
+
+/* PREVIEW */
+.preview{
+  transform:scale(.35);
+  transform-origin:top center
+}
+</style>
+</head>
+
+<body>
+<div class="controls">
+  <button onclick="download()">Download</button>
+</div>
+
+<div id="capture" class="note preview">
+  <div class="brand">AMÈRE</div>
+  <div id="datetime" class="datetime"></div>
+
+  <div class="frame">
+    <div class="frame-inner">
+      <div class="wrap">
+        <div id="msg" class="msg" contenteditable="true">Write Here</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const msg=document.getElementById('msg');
+const wrap=document.querySelector('.wrap');
+const dt=document.getElementById('datetime');
+
+function fit(){
+  let size=50;
+  const MIN=50;
+  msg.style.fontSize=size+'px';
+  while(
+    (msg.scrollHeight>wrap.clientHeight ||
+     msg.scrollWidth>wrap.clientWidth) &&
+    size>MIN
+  ){
+    size-=2;
+    msg.style.fontSize=size+'px';
+  }
+}
+
+function pad(n){return n.toString().padStart(2,'0')}
+const MONTHS=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+
+function updateDateTime(){
+  const d=new Date();
+  const date=`${MONTHS[d.getMonth()]} ${pad(d.getDate())}, ${d.getFullYear()}`;
+  const time=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  dt.textContent=`${date} | ${time}`;
+}
+
+msg.addEventListener('input',fit);
+window.addEventListener('load',()=>{
+  fit();
+  updateDateTime();
+});
+
+function download(){
+  updateDateTime();
+  const el=document.getElementById('capture');
+  el.classList.remove('preview');
+  html2canvas(el,{width:1920,height:1080,scale:1}).then(c=>{
+    const a=document.createElement('a');
+    a.download='amere-note-16x9.png';
+    a.href=c.toDataURL('image/png');
+    a.click();
+    el.classList.add('preview');
+  });
+}
+</script>
+</body>
+</html>
